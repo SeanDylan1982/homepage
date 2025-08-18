@@ -53,7 +53,7 @@ export default function DraggableWidget({
       onMouseLeave={() => setIsHovered(false)}
     >
       <Card
-        className={`h-full bg-white/80 backdrop-blur-sm border-white/20 shadow-lg hover:shadow-xl transition-all duration-200 group relative ${
+        className={`h-full bg-white/90 backdrop-blur-sm border-white/30 shadow-lg hover:shadow-xl transition-all duration-200 group relative ${
           isDragging ? "ring-2 ring-blue-400 ring-opacity-50" : ""
         }`}
         draggable
@@ -62,18 +62,18 @@ export default function DraggableWidget({
       >
         {/* Drag Handle and Controls */}
         <div
-          className={`absolute top-2 right-2 flex items-center gap-1 transition-opacity duration-200 ${
+          className={`absolute top-3 right-3 flex items-center gap-1 transition-opacity duration-200 z-20 ${
             isHovered || isDragging ? "opacity-100" : "opacity-0"
           }`}
         >
           {/* Size Controls */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="h-6 w-6 p-0 bg-white/80 hover:bg-white">
+              <Button variant="ghost" size="sm" className="h-7 w-7 p-0 bg-white/95 hover:bg-white shadow-sm">
                 <MoreVertical className="w-3 h-3" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-40">
+            <DropdownMenuContent align="end" className="w-40 z-50">
               <DropdownMenuItem onClick={() => onVisibilityToggle(id)} className="text-xs">
                 <EyeOff className="w-3 h-3 mr-2" />
                 Hide Widget
@@ -106,7 +106,7 @@ export default function DraggableWidget({
           <Button
             variant="ghost"
             size="sm"
-            className="h-6 w-6 p-0 cursor-grab active:cursor-grabbing bg-white/80 hover:bg-white"
+            className="h-7 w-7 p-0 cursor-grab active:cursor-grabbing bg-white/95 hover:bg-white shadow-sm"
           >
             <Grip className="w-3 h-3" />
           </Button>
@@ -114,15 +114,15 @@ export default function DraggableWidget({
 
         {/* Size Indicator */}
         {(isHovered || isDragging) && (
-          <div className="absolute top-2 left-2">
-            <div className="px-2 py-1 bg-blue-600 text-white text-xs rounded-md font-medium">
+          <div className="absolute top-3 left-3 z-10">
+            <div className="px-2 py-1 bg-blue-600/90 text-white text-xs rounded-md font-medium shadow-sm backdrop-blur-sm">
               {WIDGET_SIZES[size].name}
             </div>
           </div>
         )}
 
         {/* Widget Content */}
-        <div className={isDragging ? "pointer-events-none" : ""}>{children}</div>
+        <div className={`p-4 pt-6 h-full ${isDragging ? "pointer-events-none" : ""}`}>{children}</div>
 
         {/* Drop Zone Indicator */}
         {isDragging && (

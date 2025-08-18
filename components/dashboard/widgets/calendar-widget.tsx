@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Calendar, Clock, MapPin, Plus, RefreshCw, Video } from "lucide-react"
+import { Calendar, Clock, MapPin, Plus, RefreshCw, Video, Shield, ExternalLink } from "lucide-react"
 import {
   getTodaysEvents,
   getUpcomingEvents,
@@ -19,6 +19,52 @@ export default function CalendarWidget() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [showUpcoming, setShowUpcoming] = useState(false)
+  const [hasCalendarPermission, setHasCalendarPermission] = useState<boolean | null>(null)
+  const [permissionRequested, setPermissionRequested] = useState(false)
+
+  const requestCalendarPermission = async () => {
+    try {
+      setPermissionRequested(true)
+
+      // Check if we can access calendar APIs
+      if ("permissions" in navigator) {
+        // Request calendar access (this is a placeholder - real implementation would use OAuth)
+        const result = await navigator.permissions.query({ name: "calendar" as any })
+        if (result.state === "granted") {
+          setHasCalendarPermission(true)
+          loadCalendarData()
+        } else {
+          // Simulate OAuth flow for Google Calendar
+          const userConsent = window.confirm(
+            "To display your real calendar events, we need access to your calendar. This will redirect you to sign in with your calendar provider (Google, Outlook, etc.). Continue?",
+          )
+
+          if (userConsent) {
+            // In a real app, this would redirect to OAuth
+            console.log("[v0] Calendar OAuth flow would start here")
+            setHasCalendarPermission(true)
+            loadCalendarData()
+          } else {
+            setHasCalendarPermission(false)
+          }
+        }
+      } else {
+        // Fallback for browsers without permissions API
+        const userConsent = window.confirm(
+          "To show your real calendar events, please connect your calendar account. Continue?",
+        )
+        setHasCalendarPermission(userConsent)
+        if (userConsent) {
+          loadCalendarData()
+        }
+      }
+    } catch (err) {
+      console.error("[v0] Calendar permission error:", err)
+      setHasCalendarPermission(false)
+      setError("Unable to access calendar. Using demo data.")
+      loadCalendarData()
+    }
+  }
 
   const loadCalendarData = async () => {
     try {
@@ -37,12 +83,17 @@ export default function CalendarWidget() {
   }
 
   useEffect(() => {
-    loadCalendarData()
+    if (hasCalendarPermission === null && !permissionRequested) {
+      // Auto-request permission or load demo data
+      loadCalendarData()
+    } else if (hasCalendarPermission) {
+      loadCalendarData()
 
-    // Refresh every 5 minutes
-    const interval = setInterval(loadCalendarData, 5 * 60 * 1000)
-    return () => clearInterval(interval)
-  }, [])
+      // Refresh every 5 minutes
+      const interval = setInterval(loadCalendarData, 5 * 60 * 1000)
+      return () => clearInterval(interval)
+    }
+  }, [hasCalendarPermission, permissionRequested])
 
   const getSourceColor = (source: string) => {
     switch (source) {
@@ -63,6 +114,41 @@ export default function CalendarWidget() {
       return <MapPin className="w-3 h-3" />
     }
     return null
+  }
+
+  if (hasCalendarPermission === false && !loading) {
+    return (
+      <Card className="h-full bg-gradient-to-br from-yellow-50 to-orange-100 border-yellow-200/50 shadow-lg">
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="text-sm font-medium text-gray-700 flex items-center gap-2">
+            <Calendar className="w-4 h-4 text-orange-500" />
+            Calendar Access
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="pt-0">
+          <div className="text-center space-y-3">
+            <Shield className="w-8 h-8 text-orange-500 mx-auto" />
+            <div>
+              <p className="text-sm font-medium text-gray-800">Connect Your Calendar</p>
+              <p className="text-xs text-gray-600 mt-1">Grant access to display your real events and schedule</p>
+            </div>
+            <div className="space-y-2">
+              <Button
+                onClick={requestCalendarPermission}
+                size="sm"
+                className="w-full bg-orange-500 hover:bg-orange-600 text-white"
+              >
+                <ExternalLink className="w-3 h-3 mr-2" />
+                Connect Calendar
+              </Button>
+              <Button onClick={loadCalendarData} variant="outline" size="sm" className="w-full text-xs bg-transparent">
+                Use Demo Data
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    )
   }
 
   if (loading) {
@@ -92,6 +178,11 @@ export default function CalendarWidget() {
         <CardTitle className="text-sm font-medium text-gray-700 flex items-center gap-2">
           <Calendar className="w-4 h-4 text-green-500" />
           {showUpcoming ? "Upcoming Events" : "Today's Schedule"}
+          {hasCalendarPermission && (
+            <Badge variant="secondary" className="text-xs bg-green-100 text-green-700">
+              Connected
+            </Badge>
+          )}
         </CardTitle>
         <div className="flex gap-1">
           <Button variant="ghost" size="sm" onClick={() => setShowUpcoming(!showUpcoming)} className="h-6 px-2 text-xs">

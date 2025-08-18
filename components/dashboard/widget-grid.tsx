@@ -119,6 +119,10 @@ export default function WidgetGrid({ widgets, onAddWidget }: WidgetGridProps) {
     setLayout(defaultLayout)
   }
 
+  const visibleWidgetCount = layout.filter((item) => item.isVisible).length
+  const totalWidgetCount = widgets.length
+  const showAddButton = visibleWidgetCount < totalWidgetCount
+
   return (
     <div className="space-y-6">
       {/* Customization Controls */}
@@ -131,14 +135,16 @@ export default function WidgetGrid({ widgets, onAddWidget }: WidgetGridProps) {
             onResetLayout={handleResetLayout}
           />
         </div>
-        <Button variant="outline" size="sm" onClick={onAddWidget} className="bg-white/80 backdrop-blur-sm">
-          <Plus className="w-4 h-4 mr-2" />
-          Add Widget
-        </Button>
+        {showAddButton && (
+          <Button variant="outline" size="sm" onClick={onAddWidget} className="bg-white/80 backdrop-blur-sm">
+            <Plus className="w-4 h-4 mr-2" />
+            Add Widget
+          </Button>
+        )}
       </div>
 
       {/* Widget Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 auto-rows-[200px]">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 auto-rows-[200px] p-4">
         {orderedWidgets.map((widget, index) => (
           <div
             key={widget.id}
@@ -166,18 +172,19 @@ export default function WidgetGrid({ widgets, onAddWidget }: WidgetGridProps) {
           </div>
         ))}
 
-        {/* Add Widget Placeholder */}
-        <div
-          className="col-span-1 row-span-1 border-2 border-dashed border-gray-300 hover:border-blue-400 transition-colors cursor-pointer group rounded-lg bg-white/40 backdrop-blur-sm"
-          onClick={onAddWidget}
-        >
-          <div className="flex items-center justify-center h-full">
-            <div className="text-center">
-              <Plus className="w-8 h-8 text-gray-400 group-hover:text-blue-500 mx-auto mb-2" />
-              <p className="text-sm text-gray-500 group-hover:text-blue-600">Add Widget</p>
+        {showAddButton && (
+          <div
+            className="col-span-1 row-span-1 border-2 border-dashed border-gray-300 hover:border-blue-400 transition-colors cursor-pointer group rounded-lg bg-white/40 backdrop-blur-sm m-2"
+            onClick={onAddWidget}
+          >
+            <div className="flex items-center justify-center h-full">
+              <div className="text-center">
+                <Plus className="w-8 h-8 text-gray-400 group-hover:text-blue-500 mx-auto mb-2" />
+                <p className="text-sm text-gray-500 group-hover:text-blue-600">Add Widget</p>
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Drag Instructions */}

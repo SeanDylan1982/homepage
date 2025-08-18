@@ -105,6 +105,25 @@ export default function SocialMediaWidget() {
     setNotifications((prev) => prev.map((n) => (n.id === notificationId ? { ...n, isRead: true } : n)))
   }
 
+  const handleConnectAccount = (platform: string) => {
+    const config = getPlatformConfig(platform)
+    // In a real implementation, this would redirect to OAuth flow
+    console.log(`[v0] Connecting to ${config.name} OAuth...`)
+
+    // Simulate OAuth redirect URLs for different platforms
+    const oauthUrls = {
+      twitter: "https://api.twitter.com/oauth/authenticate",
+      linkedin: "https://www.linkedin.com/oauth/v2/authorization",
+      facebook: "https://www.facebook.com/v18.0/dialog/oauth",
+      instagram: "https://api.instagram.com/oauth/authorize",
+      youtube: "https://accounts.google.com/oauth2/auth",
+      tiktok: "https://www.tiktok.com/auth/authorize/",
+    }
+
+    // For demo purposes, show alert. In production, redirect to OAuth URL
+    alert(`Would redirect to ${platform} OAuth: ${oauthUrls[platform as keyof typeof oauthUrls] || "OAuth URL"}`)
+  }
+
   const getPlatformConfig = (platform: string) => {
     return (
       SOCIAL_PLATFORMS[platform as keyof typeof SOCIAL_PLATFORMS] || {
@@ -307,7 +326,7 @@ export default function SocialMediaWidget() {
               {accounts.map((account) => {
                 const config = getPlatformConfig(account.platform)
                 return (
-                  <div key={account.id} className={`p-2 rounded-lg ${config.bgColor} border border-gray-200`}>
+                  <div key={account.id} className={`p-3 rounded-lg ${config.bgColor} border border-gray-200`}>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span className="text-sm">{config.icon}</span>
@@ -330,14 +349,32 @@ export default function SocialMediaWidget() {
                   </div>
                 )
               })}
+
               {accounts.length === 0 && (
-                <div className="text-center py-4 text-gray-500">
-                  <MessageCircle className="w-8 h-8 mx-auto mb-2 text-gray-300" />
-                  <p className="text-sm">No accounts connected</p>
-                  <Button variant="ghost" size="sm" className="mt-2">
-                    Connect Account
-                  </Button>
+                <div className="space-y-2">
+                  <p className="text-xs font-medium text-gray-600 mb-2">Connect your accounts:</p>
+                  {Object.entries(SOCIAL_PLATFORMS)
+                    .slice(0, 4)
+                    .map(([platform, config]) => (
+                      <Button
+                        key={platform}
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleConnectAccount(platform)}
+                        className={`w-full justify-start ${config.bgColor} hover:${config.bgColor}/80 border-gray-200`}
+                      >
+                        <span className="mr-2">{config.icon}</span>
+                        Connect {config.name}
+                      </Button>
+                    ))}
                 </div>
+              )}
+
+              {accounts.length > 0 && (
+                <Button variant="outline" size="sm" onClick={() => handleConnectAccount("new")} className="w-full mt-2">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Connect Another Account
+                </Button>
               )}
             </div>
           </TabsContent>

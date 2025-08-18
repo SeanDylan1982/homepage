@@ -10,7 +10,7 @@ import TopSitesWidget from "@/components/dashboard/widgets/top-sites-widget"
 import CalendarWidget from "@/components/dashboard/widgets/calendar-widget"
 import WeatherWidget from "@/components/dashboard/widgets/weather-widget"
 import SocialMediaWidget from "@/components/dashboard/widgets/social-media-widget"
-import { PlaceholderWidgets } from "@/components/dashboard/placeholder-widgets"
+import NewsWidget from "@/components/dashboard/widgets/news-widget"
 
 export default async function DashboardPage() {
   if (!isSupabaseConfigured) {
@@ -85,7 +85,7 @@ export default async function DashboardPage() {
       title: "Latest News",
       type: "news",
       size: "small" as const,
-      content: PlaceholderWidgets.news,
+      content: <NewsWidget />,
     },
   ]
 
